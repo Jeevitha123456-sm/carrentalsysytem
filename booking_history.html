@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Booking History - Car Rental Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; padding:20px 0; }
+        .navbar { background: linear-gradient(135deg,#1e3c72 0%,#2a5298 100%); box-shadow: 0 4px 15px rgba(0,0,0,0.2); padding:1rem 0; }
+        .navbar-brand { font-weight:700; font-size:1.25rem; color:#fff !important; }
+        .container { max-width:1000px; margin:30px auto; }
+        .page-header { background:white; padding:24px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.1); margin-bottom:20px; text-align:left; }
+        .page-header h1 { color:#1e3c72; font-weight:700; margin-bottom:6px; }
+        .booking-card { background:white; border-radius:10px; padding:18px; margin-bottom:16px; box-shadow:0 6px 20px rgba(0,0,0,0.08); }
+        .booking-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .booking-title { font-size:1.05rem; font-weight:600; color:#1e3c72; }
+        .status-badge { padding:6px 12px; border-radius:16px; font-weight:600; font-size:0.85rem; }
+        .detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+        .detail-item { background:#f7fafc; padding:10px; border-radius:8px; border-left:4px solid #667eea; }
+        .detail-label { color:#718096; font-size:0.82rem; font-weight:600; margin-bottom:4px; }
+        .detail-value { color:#2d3748; font-weight:700; }
+        .back-button { background:linear-gradient(135deg,#00b09b,#1abc9c); color:white; padding:8px 14px; border-radius:8px; text-decoration:none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/"><i class="fas fa-car"></i> Car Rental Pro</a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                
+                    <li class="nav-item"><a class="nav-link text-white" href="/payment_history">Payments</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="/logout">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="/" class="back-button mb-3"><i class="fas fa-arrow-left"></i> Back to Home</a>
+
+        <div class="page-header">
+            <h1><i class="fas fa-calendar-check"></i> Booking History</h1>
+            <p style="color:#6b7280;margin:0;">All your booking reservations and statuses.</p>
+        </div>
+
+        {% if bookings %}
+            <div class="booking-card p-3">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Model</th>
+                            <th>License Plate</th>
+                            <th>Price/Day</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>#{{ booking[0] }}</td>
+                            <td>{{ booking[1] }}</td>
+                            <td>{{ booking[2] }}</td>
+                            <td>₹{{ booking[4] or 'N/A' }}</td>
+                            <td>{{ booking[5] }}</td>
+                            <td>{{ booking[3] }}</td>
+                            <td>{{ booking[6] if booking[6] else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No bookings found.</div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

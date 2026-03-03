@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Car Rental Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #2a5298;
+            --accent-color: #ff6f61;
+            --success-color: #00b09b;
+            --danger-color: #ff416c;
+            --bg-light: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-brand i {
+            font-size: 2rem;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            transition: 0.3s;
+            margin: 0 5px;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        /* Main Container */
+        .main-content {
+            padding: 2rem 0;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Section */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .section-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .section-header i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        /* Form Sections */
+        .form-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(255, 111, 97, 0.25);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn-custom {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--accent-color), #ff9472);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 111, 97, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, var(--success-color), #1abc9c);
+            color: white;
+        }
+
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 176, 155, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, var(--danger-color), #ff4b2b);
+            color: white;
+        }
+
+        .btn-danger-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Car Cards */
+        .car-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            height: 100%;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .car-image-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e0e0e0, #f5f5f5);
+        }
+
+        .car-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rented {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .car-body {
+            padding: 1.5rem;
+        }
+
+        .car-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .car-info {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .car-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .car-actions .btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.85rem;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs .nav-link {
+            color: #666;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+            background: transparent;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-car"></i>
+                Car Rental Pro
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="scrollToSection('cars-section')">Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="scrollToSection('add-section')">Add Car</a>
+                    </li>
+
+                </ul>
+            </div>
+            <div class="user-section">
+                <div class="user-name">
+                    <i class="fas fa-user-circle"></i> {{ user }}
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="margin-right:8px;">
+                        Account
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/booking_history"><i class="fas fa-calendar-check"></i> Booking Details</a></li>
+                        <li><a class="dropdown-item" href="/payment_history"><i class="fas fa-credit-card"></i> Payment Details</a></li>
+                    </ul>
+                </div>
+                <a href="/logout" class="btn btn-danger-custom btn-custom" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Add Car Section -->
+            <div id="add-section" class="form-card">
+                <div class="section-header">
+                    <i class="fas fa-plus-circle"></i>
+                    <h2>Add New Car</h2>
+                </div>
+                <form id="addForm" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Car Model</label>
+                            <input type="text" class="form-control" id="model" placeholder="e.g., Toyota Camry" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Car Number/Plate</label>
+                            <input type="text" class="form-control" id="car_number" placeholder="e.g., ABC-1234" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-control" id="status" required>
+                                <option value="">Select Status</option>
+                                <option value="Available">Available</option>
+                                <option value="Rented">Rented</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Car Image</label>
+                            <input type="file" class="form-control" id="image" accept="image/*" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Price Per Day (₹)</label>
+                            <input type="number" class="form-control" id="price_per_day" placeholder="e.g., 1000" min="1" step="0.01" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary-custom btn-custom w-100" onclick="addCar()">
+                                <i class="fas fa-plus"></i> Add Car
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Update Car Section -->
+            <div class="form-card">
+                <div class="section-header">
+                    <i class="fas fa-edit"></i>
+                    <h2>Update Car Status</h2>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Car ID</label>
+                        <input type="number" class="form-control" id="updateId" placeholder="Enter Car ID">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">New Status</label>
+                        <select class="form-control" id="updateStatus">
+                            <option value="">Select Status</option>
+                            <option value="Available">Available</option>
+                            <option value="Rented">Rented</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-custom btn-warning w-100" style="background: #f39c12; color: white;" onclick="updateCar()">
+                            <i class="fas fa-sync"></i> Update Car
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cars Section -->
+            <div id="cars-section" class="mb-5">
+                <div class="section-header">
+                    <i class="fas fa-list"></i>
+                    <h2>Car Inventory</h2>
+                </div>
+                <div class="mb-3 d-flex gap-2">
+                    <button class="btn btn-success-custom btn-custom" onclick="loadCars()">
+                        <i class="fas fa-sync-alt"></i> Refresh Cars
+                    </button>
+                    <button class="btn btn-custom" style="background: #2980b9; color: white;" onclick="exportCars()">
+                        <i class="fas fa-download"></i> Export to Excel
+                    </button>
+                </div>
+                <div class="row" id="carList">
+                    <div class="col-12">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>Click "Refresh Cars" to load the car inventory</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings & Payments summary removed per request -->
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function loadCars() {
+            fetch('/cars')
+            .then(res => res.json())
+            .then(data => {
+                let list = document.getElementById("carList");
+                list.innerHTML = "";
+
+                if (data.length === 0) {
+                    list.innerHTML = `
+                        <div class="col-12">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>No cars in inventory</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                data.forEach((car, index) => {
+                    let isAvailable = car[3].toLowerCase() === "available";
+                    let statusClass = isAvailable ? "status-available" : "status-rented";
+                    let statusText = isAvailable ? "Available" : "Rented";
+
+                    list.innerHTML += `
+                        <div class="col-md-4 mb-4">
+                            <div class="car-card">
+                                <div class="car-image-container">
+                                    <img src="/static/uploads/${car[4]}" alt="${car[1]}">
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                                <div class="car-body">
+                                    <div class="car-title">🚗 ${car[1]}</div>
+                                    <div class="car-info">
+                                        <strong>License:</strong> ${car[2]}
+                                    </div>
+                                    <div class="car-info" style="margin-bottom: 1rem;">
+                                        <strong>Price:</strong> ₹${car[5] || '1000'}/day
+                                    </div>
+                                    <div class="car-actions">
+                                        ${isAvailable ? `
+                                            <button class="btn btn-success-custom btn-custom w-100" onclick="openBookingModal(${car[0]})" style="flex: 1;">
+                                                <i class="fas fa-shopping-cart"></i> Book
+                                            </button>
+                                        ` : `<button class="btn btn-secondary btn-custom w-100" disabled>
+                                            <i class="fas fa-ban"></i> Not Available
+                                        </button>`}
+                                        <button class="btn btn-custom" style="background: #f39c12; color: white;" onclick="quickUpdate(${car[0]})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-danger-custom btn-custom" onclick="deleteCar(${car[0]})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            })
+            .catch(err => {
+                alert('Error loading cars: ' + err);
+            });
+        }
+
+        function addCar() {
+            let formData = new FormData();
+            formData.append('model', document.getElementById('model').value);
+            formData.append('car_number', document.getElementById('car_number').value);
+            formData.append('status', document.getElementById('status').value);
+            formData.append('price_per_day', document.getElementById('price_per_day').value);
+            formData.append('image', document.getElementById('image').files[0]);
+
+            if (!formData.get('model') || !formData.get('car_number') || !formData.get('status') || !formData.get('price_per_day') || !formData.get('image')) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            fetch('/add_car', { method: 'POST', body: formData })
+            .then(res => res.text())
+            .then(data => {
+                alert(data);
+                document.getElementById('addForm').reset();
+                loadCars();
+            })
+            .catch(err => alert('Error: ' + err));
+        }
+
+        function updateCar() {
+            let id = document.getElementById('updateId').value;
+            let status = document.getElementById('updateStatus').value;
+
+            if (!id || !status) {
+                alert('Please select Car ID and Status');
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('status', status);
+
+            fetch(`/update_car/${id}`, { method: 'POST', body: formData })
+            .then(res => res.text())
+            .then(data => {
+                alert(data);
+                loadCars();
+            })
+            .catch(err => alert('Error: ' + err));
+        }
+
+        function quickUpdate(id) {
+            let newStatus = prompt("Enter new status (Available/Rented):");
+            if(newStatus && (newStatus === "Available" || newStatus === "Rented")){
+                let formData = new FormData();
+                formData.append('status', newStatus);
+
+                fetch(`/update_car/${id}`, { method: 'POST', body: formData })
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+                    loadCars();
+                })
+                .catch(err => alert('Error: ' + err));
+            } else {
+                alert('Invalid status. Use "Available" or "Rented"');
+            }
+        }
+
+        function deleteCar(id) {
+            if(confirm("Are you sure you want to delete this car?")){
+                fetch(`/delete_car/${id}`)
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+                    loadCars();
+                })
+                .catch(err => alert('Error: ' + err));
+            }
+        }
+
+        function exportCars() {
+            window.location.href = '/export_cars';
+        }
+
+                // Auto load cars on page load
+                window.addEventListener('load', loadCars);
+
+                // Open booking modal and set form action
+                function openBookingModal(id){
+                        const form = document.getElementById('bookingForm');
+                        form.action = '/book_car/' + id;
+                        // reset inputs
+                        document.getElementById('customer_name').value = '';
+                        document.getElementById('customer_email').value = '';
+                        const modal = new bootstrap.Modal(document.getElementById('bookingModal'));
+                        modal.show();
+                }
+
+                // Validate and submit modal form
+                function submitBookingForm(e){
+                        const name = document.getElementById('customer_name').value.trim();
+                        const email = document.getElementById('customer_email').value.trim();
+                        if(!name){ alert('Name is required'); e.preventDefault(); return false; }
+                        if(!email){ alert('Email is required'); e.preventDefault(); return false; }
+                        return true;
+                }
+    </script>
+
+        <!-- Booking Modal -->
+        <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bookingModalLabel">Enter booking details</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="bookingForm" method="post" onsubmit="return submitBookingForm(event)">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input id="customer_name" name="customer_name" type="text" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input id="customer_email" name="customer_email" type="email" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Book Now</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+</body>
+</html>

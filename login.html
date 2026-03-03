@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Car Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            width: 380px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .form-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .form-toggle button {
+            padding: 8px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .form-toggle button.active {
+            border-color: #ff6f61;
+            background: #ff6f61;
+        }
+
+        .form-toggle button:hover {
+            border-color: #fff;
+        }
+
+        .login-card input[type="text"],
+        .login-card input[type="password"],
+        .login-card input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .login-card input::placeholder {
+            color: #e0e0e0;
+        }
+
+        .login-card button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff6f61, #ff9472);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-card button[type="submit"]:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+
+        .login-card a {
+            display: block;
+            margin-top: 15px;
+            color: #ffd700;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .login-card a:hover {
+            text-decoration: underline;
+        }
+
+        .links-container {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .links-container a {
+            display: inline;
+            margin: 0 !important;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .links-container a:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-link {
+            color: #ffd700 !important;
+        }
+
+        .signup-link {
+            color: #90EE90 !important;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .error {
+            color: #ff6f6f;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .success {
+            color: #90EE90;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <h2>🚗 Car Rental</h2>
+        
+        <div class="form-toggle">
+            <button type="button" class="toggle-btn active" data-form="login">Login</button>
+            <button type="button" class="toggle-btn" data-form="signup">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="login" class="form-section active">
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+            {% if signup_success %}
+                <div class="success">{{ signup_success }}</div>
+            {% endif %}
+            <form method="POST" action="/login">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <div class="links-container">
+                <a href="/forgot_password" class="forgot-link">Forgot Password?</a>
+                <a href="#" onclick="document.querySelector('[data-form=signup]').click(); return false;" class="signup-link">Create New Account</a>
+            </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="signup" class="form-section">
+            {% if signup_error %}
+                <div class="error">{{ signup_error }}</div>
+            {% endif %}
+            {% if signup_success %}
+                <div class="success">{{ signup_success }}</div>
+            {% endif %}
+            <form method="POST" action="/register">
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="password" placeholder="Password" required>
+                <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+                <button type="submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const toggleButtons = document.querySelectorAll('.toggle-btn');
+        const formSections = document.querySelectorAll('.form-section');
+
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const formName = button.getAttribute('data-form');
+                
+                // Hide all forms
+                formSections.forEach(form => form.classList.remove('active'));
+                toggleButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Show selected form
+                document.getElementById(formName).classList.add('active');
+                button.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
